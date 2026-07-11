@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>学習方法を選択</title>
+
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+
+body{
+
+    margin:0;
+
+    font-family:Georgia, serif;
+
+    background:#f2e9e4;
+
+}
+
+
+
+.container{
+
+    width:100%;
+
+    max-width:430px;
+
+    min-height:100vh;
+
+    margin:0 auto;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:20px;
+
+}
+
+
+
+.card{
+
+    width:100%;
+
+    background:#fff8f0;
+
+    border-radius:24px;
+
+    padding:40px 25px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+
+    text-align:center;
+
+}
+
+
+
+h1{
+
+    color:#6b4226;
+
+    font-size:2rem;
+
+    margin-bottom:35px;
+
+}
+
+
+
+select{
+
+    width:100%;
+
+    height:55px;
+
+    border-radius:15px;
+
+    border:1px solid #d6a77a;
+
+    padding:10px;
+
+    font-size:17px;
+
+    margin-bottom:20px;
+
+}
+
+
+
+button{
+
+    width:100%;
+
+    height:60px;
+
+    margin:15px 0;
+
+    border:none;
+
+    border-radius:15px;
+
+    background:#d6a77a;
+
+    color:white;
+
+    font-size:1.2rem;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+}
+
+
+
+button:active{
+
+    background:#c1895b;
+
+    transform:scale(0.98);
+
+}
+
+
+
+.message{
+
+    color:#6b4226;
+
+    font-size:14px;
+
+    min-height:20px;
+
+}
+
+
+
+.home{
+
+    display:block;
+
+    margin-top:25px;
+
+    color:#6b4226;
+
+    text-decoration:none;
+
+    font-weight:bold;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+
+<body>
+
+
+
+<div class="container">
+
+
+<div class="card">
+
+
+<h1>
+
+学習方法
+
+</h1>
+
+
+
+
+
+<select id="categorySelect">
+
+<option value="">
+
+カテゴリを読み込み中...
+
+</option>
+
+</select>
+
+
+
+
+<div id="message" class="message">
+
+</div>
+
+
+
+
+
+
+
+<button onclick="startStudy('normal')">
+
+📖 登録順
+
+</button>
+
+
+
+
+
+
+<button onclick="startStudy('weak')">
+
+🔥 苦手順
+
+</button>
+
+
+
+
+
+
+<a class="home" href="home2.html">
+
+← ホームへ戻る
+
+</a>
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+<script>
+
+
+// ==========================
+// データ読み込み
+// ==========================
+
+
+let cards = JSON.parse(
+
+    localStorage.getItem("flashcards")
+
+) || [];
+
+
+
+
+
+
+
+// ==========================
+// カテゴリ読み込み
+// ==========================
+
+
+function loadCategories(){
+
+
+
+    const select =
+
+    document.getElementById(
+
+        "categorySelect"
+
+    );
+
+
+
+    select.innerHTML="";
+
+
+
+
+
+    // 実際に単語が存在するカテゴリのみ取得
+
+
+    let usedCategories=[];
+
+
+
+
+    cards.forEach(card=>{
+
+
+        if(
+
+            card.category &&
+
+            !usedCategories.includes(card.category)
+
+        ){
+
+            usedCategories.push(card.category);
+
+        }
+
+
+    });
+
+
+
+
+
+
+
+    // 学習できる単語がない場合
+
+    if(
+
+        usedCategories.length===0
+
+    ){
+
+
+
+        select.innerHTML=`
+
+<option value="">
+
+学習できる単語がありません
+
+</option>
+
+`;
+
+
+
+        return;
+
+    }
+
+
+
+
+
+
+
+
+    // 複数カテゴリの場合のみ「すべて」
+
+    if(
+
+        usedCategories.length > 1
+
+    ){
+
+
+
+        select.innerHTML += `
+
+<option value="all">
+
+すべて
+
+</option>
+
+`;
+
+    }
+
+    // 使用されているカテゴリのみ表示
+
+    usedCategories.forEach(category=>{
+
+
+        select.innerHTML += `
+
+<option value="${category}">
+
+${category}
+
+</option>
+
+`;
+
+    });
+}
+
+// ==========================
+// 学習開始
+// ==========================
+
+
+function startStudy(mode){
+
+
+
+    const category =
+
+    document.getElementById(
+
+        "categorySelect"
+
+    ).value;
+
+    const message =
+
+    document.getElementById(
+
+        "message"
+
+    );
+
+    if(category===""){
+
+
+        message.textContent=
+
+        "学習するカテゴリを選択してください";
+
+
+
+        return;
+
+    }
+
+    // 学習方法保存
+
+    localStorage.setItem(
+
+        "studyMode",
+
+        mode
+
+    );
+
+    // 選択カテゴリ保存
+
+    // index2.html側で後ほど使用
+
+    localStorage.setItem(
+
+        "studyCategory",
+
+        category
+
+    );
+
+    // 学習画面へ移動
+
+    location.href="index2.html";
+}
+
+loadCategories();
+
+
+
+</script>
+
+
+
+</body>
+
+
+</html>

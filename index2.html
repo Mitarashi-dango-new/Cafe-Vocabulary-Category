@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学習ページ</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Georgia, serif;
+    background:#f2e9e4;
+}
+
+.container{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+    margin:0 auto;
+    padding:20px;
+    text-align:center;
+}
+
+.card{
+    width:100%;
+    min-height:230px;
+    background:#fff8f0;
+    border-radius:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:20px;
+
+    font-size:2rem;
+    color:#6b4226;
+    cursor:pointer;
+}
+
+.page{
+    margin-top:18px;
+    font-size:18px;
+    font-weight:bold;
+    color:#6b4226;
+}
+
+.answer{
+    display:none;
+    flex-direction:column;
+    gap:12px;
+    margin-top:20px;
+}
+
+/* ボタン共通 */
+button{
+    height:56px;
+    border:none;
+    border-radius:14px;
+    font-size:18px;
+    color:white;
+    cursor:pointer;
+}
+
+/* 正解・不正解ボタン */
+.answer button{
+    width:100%;
+}
+
+.correct{
+    background:#4caf50;
+}
+
+.wrong{
+    background:#e74c3c;
+}
+
+/* 前へ・次へ */
+.controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    margin-top:20px;
+}
+
+.controlButton{
+    width:120px;
+    height:50px;
+    background:#d6a77a;
+    font-size:17px;
+    flex:0 0 auto;
+}
+
+.controlButton:active{
+    background:#c1895b;
+}
+
+.score{
+    margin-top:18px;
+    font-weight:bold;
+    color:#6b4226;
+}
+
+.home{
+    display:block;
+    margin-top:25px;
+    text-decoration:none;
+    color:#6b4226;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card" id="card">Loading...</div>
+
+    <div class="page" id="page"></div>
+
+    <div class="answer" id="answer">
+        <button class="correct" onclick="recordAnswer(true)">◎ 正解</button>
+        <button class="wrong" onclick="recordAnswer(false)">× 不正解</button>
+    </div>
+
+    <div class="score" id="score"></div>
+
+    <div class="controls">
+        <button class="controlButton" onclick="prev()">前へ</button>
+        <button class="controlButton" onclick="next()">次へ</button>
+    </div>
+
+    <a class="home" href="study-select2.html">
+        ← 学習方法選択へ戻る
+    </a>
+
+</div>
+
+<script>
+
+let cards = JSON.parse(localStorage.getItem("flashcards")) || [
+    {
+        front:"Apple",
+        back:"りんご",
+        correct:0,
+        wrong:0
+    },
+    {
+        front:"Dog",
+        back:"犬",
+        correct:0,
+        wrong:0
+    }
+];
+
+// 古いデータ対応
+cards.forEach(c=>{
+    if(c.correct===undefined) c.correct=0;
+    if(c.wrong===undefined) c.wrong=0;
+});
+
+// 学習モード取得
+const studyMode = localStorage.getItem("studyMode") || "normal";
+
+
+// 学習カテゴリ取得
+const studyCategory =
+localStorage.getItem("studyCategory") || "all";
+
+
+// 表示用配列
+let studyCards=[];
+
+
+// カテゴリ絞り込み
+
+if(studyCategory==="all"){
+
+
+    studyCards=[...cards];
+
+
+}else{
+
+
+    studyCards =
+    cards.filter(card=>{
+
+        return card.category === studyCategory;
+
+    });
+
+
+}
+
+// 正解率
+function rate(card){
+    const total = card.correct + card.wrong;
+    return total===0 ? 0 : card.correct/total;
+}
+
+// 苦手順なら並び替え
+if(studyMode==="weak"){
+
+    studyCards.sort((a,b)=>{
+
+        const r1=rate(a);
+        const r2=rate(b);
+
+        if(r1!==r2){
+            return r1-r2;
+        }
+
+        const t1=a.correct+a.wrong;
+        const t2=b.correct+b.wrong;
+
+        return t2-t1;
+
+    });
+
+}
+
+let i=0;
+let front=true;
+
+const card=document.getElementById("card");
+const page=document.getElementById("page");
+const answer=document.getElementById("answer");
+const score=document.getElementById("score");
+
+function save(){
+    localStorage.setItem(
+        "flashcards",
+        JSON.stringify(cards)
+    );
+}
+
+function render(){
+
+    if(studyCards.length===0){
+
+        card.textContent="単語がありません";
+        page.textContent="";
+        score.textContent="";
+        answer.style.display="none";
+        return;
+
+    }
+
+    const c=studyCards[i];
+
+    card.textContent=
+        front ? c.front : c.back;
+
+    page.textContent=
+        `${i+1} / ${studyCards.length}`;
+
+    answer.style.display=
+        front ? "none" : "flex";
+
+    score.textContent=
+        `◎ ${c.correct}　× ${c.wrong}`;
+}
+
+card.onclick=()=>{
+    front=!front;
+    render();
+};
+
+function recordAnswer(correct){
+
+    const c=studyCards[i];
+
+    if(correct){
+        c.correct++;
+    }else{
+        c.wrong++;
+    }
+
+    save();
+
+    // 苦手順モードなら並び替え
+    if(studyMode==="weak"){
+
+        const current = c;
+
+        // 表示用配列を作り直す
+
+if(studyCategory==="all"){
+
+
+    studyCards=[...cards];
+
+
+}else{
+
+
+    studyCards =
+    cards.filter(card=>{
+
+        return card.category===studyCategory;
+
+    });
+
+
+}
+
+        studyCards.sort((a,b)=>{
+
+            const totalA = a.correct + a.wrong;
+            const totalB = b.correct + b.wrong;
+
+            const rateA = totalA===0 ? 0 : a.correct/totalA;
+            const rateB = totalB===0 ? 0 : b.correct/totalB;
+
+            if(rateA !== rateB){
+                return rateA - rateB;
+            }
+
+            return totalB - totalA;
+
+        });
+
+        // 現在のカードの新しい位置を取得
+        const newIndex = studyCards.indexOf(current);
+
+        if(newIndex < studyCards.length - 1){
+            i = newIndex + 1;
+        }else{
+            i = newIndex;
+        }
+
+    }else{
+
+        // 登録順
+        if(i < studyCards.length - 1){
+            i++;
+        }
+
+    }
+
+    front = true;
+    render();
+
+}
+
+// 前へ
+function prev(){
+
+    if(i > 0){
+        i--;
+        front = true;
+        render();
+    }
+
+}
+
+// 次へ
+function next(){
+
+    if(i < studyCards.length - 1){
+        i++;
+        front = true;
+        render();
+    }
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>

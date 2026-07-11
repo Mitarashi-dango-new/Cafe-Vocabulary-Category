@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>単語管理</title>
+
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+
+body{
+
+    margin:0;
+
+    font-family:Georgia,serif;
+
+    background:#f2e9e4;
+
+}
+
+
+.container{
+
+    width:100%;
+
+    max-width:430px;
+
+    margin:0 auto;
+
+    min-height:100vh;
+
+    padding:20px 15px 30px;
+
+}
+
+
+h1{
+
+    text-align:center;
+
+    color:#6b4226;
+
+    margin-bottom:25px;
+
+}
+
+
+
+
+.box{
+
+    background:#fff8f0;
+
+    border-radius:20px;
+
+    padding:18px;
+
+    margin-bottom:20px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.12);
+
+}
+
+
+
+.title{
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    color:#6b4226;
+
+    margin-bottom:12px;
+
+}
+
+
+
+
+input,
+select{
+
+    width:100%;
+
+    padding:14px;
+
+    margin-bottom:12px;
+
+    border:1px solid #d6a77a;
+
+    border-radius:12px;
+
+    font-size:16px;
+
+    background:white;
+
+}
+
+
+
+.mainButton{
+
+    width:100%;
+
+    height:52px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#d6a77a;
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+}
+
+
+
+.mainButton:active{
+
+    background:#c1895b;
+
+}
+
+
+
+
+
+
+/* カテゴリ一覧 */
+
+.categoryItem{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    background:white;
+
+    border-radius:12px;
+
+    padding:10px;
+
+    margin-top:10px;
+
+}
+
+
+
+.categoryButtons button{
+
+    width:38px;
+
+    height:38px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#d6a77a;
+
+    color:white;
+
+    font-size:18px;
+
+    margin-left:5px;
+
+}
+
+
+
+
+
+
+
+/* 単語カード */
+
+.wordCard{
+
+    background:#fff8f0;
+
+    border-radius:18px;
+
+    padding:18px;
+
+    margin-bottom:16px;
+
+    box-shadow:0 4px 10px rgba(0,0,0,.12);
+
+    transition:.2s;
+
+}
+
+
+
+
+/* 編集中 */
+
+.wordCard.editing{
+
+    background:#fff2d8;
+
+    border:3px solid #d6a77a;
+
+    box-shadow:0 0 15px rgba(214,167,122,.5);
+
+}
+
+
+
+.editingTitle{
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    color:#6b4226;
+
+    margin-bottom:15px;
+
+}
+
+
+
+
+
+
+.wordCategory{
+
+    display:inline-block;
+
+    background:#d6a77a;
+
+    color:white;
+
+    padding:5px 12px;
+
+    border-radius:20px;
+
+    font-size:13px;
+
+    margin-bottom:10px;
+
+}
+
+
+
+
+.front{
+
+    font-size:1.5rem;
+
+    font-weight:bold;
+
+    color:#6b4226;
+
+}
+
+
+
+
+.back{
+
+    margin-top:8px;
+
+    font-size:1.1rem;
+
+    color:#555;
+
+}
+
+
+
+
+
+.result{
+
+    display:flex;
+
+    gap:25px;
+
+    margin-top:15px;
+
+    font-weight:bold;
+
+    color:#6b4226;
+
+}
+
+
+
+
+
+.cardButtons{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:10px;
+
+    margin-top:15px;
+
+}
+
+
+
+
+.iconButton{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#d6a77a;
+
+    color:white;
+
+    font-size:20px;
+
+    cursor:pointer;
+
+}
+
+
+
+
+
+
+
+
+/* 編集欄 */
+
+.editBox{
+
+    background:white;
+
+    border-radius:15px;
+
+    padding:15px;
+
+}
+
+
+
+.editButtons{
+
+    display:flex;
+
+    gap:10px;
+
+}
+
+
+
+.editButtons button{
+
+    flex:1;
+
+    height:45px;
+
+    border:none;
+
+    border-radius:10px;
+
+    font-size:16px;
+
+    font-weight:bold;
+
+}
+
+
+
+.updateButton{
+
+    background:#d6a77a;
+
+    color:white;
+
+}
+
+
+
+.cancelButton{
+
+    background:#aaa;
+
+    color:white;
+
+}
+
+
+
+
+
+.message{
+
+    text-align:center;
+
+    color:#6b4226;
+
+    font-size:14px;
+
+    margin-top:10px;
+
+}
+
+
+
+
+
+
+.home{
+
+    display:block;
+
+    text-align:center;
+
+    margin-top:25px;
+
+    color:#6b4226;
+
+    text-decoration:none;
+
+    font-weight:bold;
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+<h1>
+
+単語管理
+
+</h1>
+
+<!-- カテゴリ管理 -->
+
+<div class="box">
+
+
+<div class="title">
+
+カテゴリ管理
+
+</div>
+
+<input
+
+id="categoryInput"
+
+placeholder="カテゴリ名">
+
+<button
+
+class="mainButton"
+
+onclick="addCategory()">
+
+カテゴリ追加
+
+</button>
+
+<div
+
+id="categoryList">
+
+</div>
+
+</div>
+
+<!-- 単語登録 -->
+
+<div class="box">
+
+<div class="title">
+
+単語登録
+
+</div>
+
+<select id="categorySelect">
+
+<option value="">
+
+まずカテゴリを追加してください
+
+</option>
+
+</select>
+
+<input
+
+id="front"
+
+placeholder="英単語">
+
+<input
+
+id="back"
+
+placeholder="意味">
+
+<button
+
+class="mainButton"
+
+onclick="addWord()">
+
+単語追加
+
+</button>
+
+<div
+
+id="wordMessage"
+
+class="message">
+
+</div>
+
+</div>
+
+<!-- 表示カテゴリ -->
+
+<div class="box">
+
+<div class="title">
+
+表示カテゴリ
+
+</div>
+
+<select
+
+id="filterCategory"
+
+onchange="render()">
+
+<option value="all">
+
+すべて
+
+</option>
+
+</select>
+
+</div>
+
+<div id="list"></div>
+
+<a class="home" href="home2.html">
+
+← ホームへ戻る
+
+</a>
+
+<script>
+
+
+// ==========================
+// データ読み込み
+// ==========================
+
+
+let cards = JSON.parse(
+
+    localStorage.getItem("flashcards")
+
+) || [];
+
+
+
+let categories = JSON.parse(
+
+    localStorage.getItem("categories")
+
+) || [];
+
+
+
+
+
+// 古いデータ対応
+
+cards.forEach(card=>{
+
+
+    if(card.correct===undefined){
+
+        card.correct=0;
+
+    }
+
+
+    if(card.wrong===undefined){
+
+        card.wrong=0;
+
+    }
+
+
+});
+
+
+
+
+
+
+// ==========================
+// 保存
+// ==========================
+
+
+function save(){
+
+
+    localStorage.setItem(
+
+        "flashcards",
+
+        JSON.stringify(cards)
+
+    );
+
+
+
+    localStorage.setItem(
+
+        "categories",
+
+        JSON.stringify(categories)
+
+    );
+
+
+}
+
+
+
+
+
+
+// ==========================
+// カテゴリ追加
+// ==========================
+
+
+function addCategory(){
+
+
+
+    const input =
+
+    document.getElementById(
+
+        "categoryInput"
+
+    );
+
+
+
+    const name =
+
+    input.value.trim();
+
+
+
+
+
+    if(name===""){
+
+
+        alert(
+
+            "カテゴリ名を入力してください"
+
+        );
+
+
+        return;
+
+
+    }
+
+
+
+
+
+
+    if(categories.includes(name)){
+
+
+        alert(
+
+            "同じカテゴリがすでに存在します"
+
+        );
+
+
+        return;
+
+
+    }
+
+
+
+
+
+
+
+    categories.push(name);
+
+
+
+    save();
+
+
+
+    renderCategories();
+
+
+    updateCategorySelect();
+
+
+
+
+
+    input.value="";
+
+
+
+}
+
+
+
+
+
+
+
+
+// ==========================
+// カテゴリ一覧表示
+// ==========================
+
+
+function renderCategories(){
+
+
+
+    const list =
+
+    document.getElementById(
+
+        "categoryList"
+
+    );
+
+
+
+    list.innerHTML="";
+
+
+
+
+
+
+    categories.forEach((category,index)=>{
+
+
+
+        list.innerHTML += `
+
+<div class="categoryItem">
+
+
+
+<span>
+
+${category}
+
+</span>
+
+
+
+
+
+<div class="categoryButtons">
+
+
+<button
+
+onclick="editCategory(${index})">
+
+✎
+
+</button>
+
+
+
+
+<button
+
+onclick="deleteCategory(${index})">
+
+×
+
+</button>
+
+
+
+
+</div>
+
+
+
+</div>
+
+`;
+
+
+
+    });
+
+
+
+}
+
+
+
+
+
+
+
+
+// ==========================
+// カテゴリ選択更新
+// ==========================
+
+
+function updateCategorySelect(){
+
+
+
+    const select =
+
+    document.getElementById(
+
+        "categorySelect"
+
+    );
+
+
+
+    const filter =
+
+    document.getElementById(
+
+        "filterCategory"
+
+    );
+
+
+
+
+
+    select.innerHTML="";
+
+
+
+    filter.innerHTML="";
+
+
+
+
+
+
+
+
+    if(categories.length===0){
+
+
+
+        select.innerHTML=
+
+        `
+
+<option value="">
+
+まずカテゴリを追加してください
+
+</option>
+
+`;
+
+
+
+        filter.innerHTML=
+
+        `
+
+<option value="all">
+
+すべて
+
+</option>
+
+`;
+
+
+
+        return;
+
+
+    }
+
+
+
+
+
+
+
+    categories.forEach(category=>{
+
+
+        select.innerHTML +=
+
+        `
+
+<option value="${category}">
+
+${category}
+
+</option>
+
+`;
+        filter.innerHTML +=
+        `
+<option value="${category}">
+
+${category}
+
+</option>
+
+`;
+
+    });
+
+    filter.innerHTML =
+
+    `
+<option value="all">
+
+すべて
+
+</option>
+
+`
+
+    +
+
+    filter.innerHTML;
+
+
+
+}
+
+// ==========================
+// 単語追加
+// ==========================
+
+function addWord(){
+
+    const front =
+
+    document.getElementById(
+
+        "front"
+
+    ).value.trim();
+
+    const back =
+
+    document.getElementById(
+
+        "back"
+
+    ).value.trim();
+
+    const category =
+
+    document.getElementById(
+
+        "categorySelect"
+
+    ).value;
+
+    const message =
+
+    document.getElementById(
+
+        "wordMessage"
+
+    );
+
+    message.textContent="";
+
+    // カテゴリが存在しない
+
+    if(categories.length===0){
+
+        message.textContent =
+
+        "まずはカテゴリを追加してください";
+
+
+        return;
+
+    }
+
+    // カテゴリ未選択
+
+    if(category===""){
+
+        message.textContent =
+
+        "カテゴリを選択してください";
+
+        return;
+
+    }
+
+    if(front==="" || back===""){
+
+        message.textContent =
+
+        "単語と意味を入力してください";
+
+        return;
+
+    }
+
+    // ==========================
+    // 重複チェック
+    // ==========================
+
+
+    const duplicate = cards.some(card=>{
+
+
+        return (
+
+            card.category === category &&
+
+            card.front.toLowerCase()
+
+            ===
+
+            front.toLowerCase()
+
+        );
+
+
+    });
+
+    if(duplicate){
+
+        message.textContent =
+
+        "このカテゴリには同じ単語がすでに登録されています";
+
+        return;
+    }
+
+    cards.push({
+
+
+
+        front:front,
+
+
+        back:back,
+
+
+        category:category,
+
+
+        correct:0,
+
+
+        wrong:0
+
+    });
+
+    save();
+
+    render();
+
+    document.getElementById(
+
+        "front"
+
+    ).value="";
+
+    document.getElementById(
+
+        "back"
+
+    ).value="";
+
+}
+// ==========================
+// 単語一覧表示
+// ==========================
+
+
+function render(){
+
+
+
+    const list =
+
+    document.getElementById(
+
+        "list"
+
+    );
+
+
+
+    const filter =
+
+    document.getElementById(
+
+        "filterCategory"
+
+    ).value;
+
+
+
+
+
+    list.innerHTML="";
+
+
+
+
+
+    cards.forEach((card,index)=>{
+
+
+
+        if(
+
+            filter !== "all"
+
+            &&
+
+            card.category !== filter
+
+        ){
+
+            return;
+
+        }
+
+
+
+
+
+
+        list.innerHTML += createCardHTML(card,index);
+
+
+
+    });
+
+
+
+}
+
+
+
+
+
+
+
+
+// ==========================
+// 通常カード作成
+// ==========================
+
+
+function createCardHTML(card,index){
+
+
+
+    return `
+
+
+<div class="wordCard">
+
+
+<div class="wordCategory">
+
+${card.category}
+
+</div>
+
+
+
+
+<div class="front">
+
+${card.front}
+
+</div>
+
+
+
+
+<div class="back">
+
+${card.back}
+
+</div>
+
+
+
+
+<div class="result">
+
+
+<span>
+
+◎ ${card.correct}回
+
+</span>
+
+
+
+<span>
+
+× ${card.wrong}回
+
+</span>
+
+
+</div>
+
+
+
+
+
+<div class="cardButtons">
+
+
+
+<button
+
+class="iconButton"
+
+onclick="editWord(${index})">
+
+✎
+
+</button>
+
+
+
+
+<button
+
+class="iconButton"
+
+onclick="deleteWord(${index})">
+
+×
+
+</button>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+`;
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+// 単語編集開始
+// ==========================
+
+
+function editWord(index){
+
+
+
+    const list =
+
+    document.getElementById(
+
+        "list"
+
+    );
+
+
+
+    const filter =
+
+    document.getElementById(
+
+        "filterCategory"
+
+    ).value;
+
+
+
+
+
+    list.innerHTML="";
+
+
+
+
+
+
+
+    cards.forEach((card,i)=>{
+
+
+
+        if(
+
+            filter !== "all"
+
+            &&
+
+            card.category !== filter
+
+        ){
+
+            return;
+
+        }
+
+
+
+
+
+
+        if(i===index){
+
+
+
+            list.innerHTML += `
+
+
+<div class="wordCard editing">
+
+
+
+<div class="editingTitle">
+
+単語編集
+
+</div>
+
+
+
+
+
+
+<select id="editCategory-${i}">
+
+
+${categories.map(category=>`
+
+
+<option
+
+value="${category}"
+
+${category===card.category?"selected":""}>
+
+
+${category}
+
+
+</option>
+
+
+`).join("")}
+
+
+</select>
+
+
+
+
+
+
+<input
+
+id="editFront-${i}"
+
+value="${card.front}"
+
+>
+
+
+
+
+<input
+
+id="editBack-${i}"
+
+value="${card.back}"
+
+>
+
+
+
+
+
+
+
+<div class="editButtons">
+
+
+
+<button
+
+class="updateButton"
+
+onclick="updateWord(${i})">
+
+更新
+
+</button>
+
+
+
+
+
+<button
+
+class="cancelButton"
+
+onclick="render()">
+
+キャンセル
+
+</button>
+
+
+
+</div>
+
+
+
+
+</div>
+
+
+`;
+
+
+
+        }else{
+
+
+
+            list.innerHTML +=
+
+            createCardHTML(card,i);
+
+
+
+        }
+
+
+
+    });
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+// 編集更新
+// ==========================
+
+
+function updateWord(index){
+
+
+
+    const front =
+
+    document.getElementById(
+
+        "editFront-"+index
+
+    ).value.trim();
+
+
+
+
+
+
+    const back =
+
+    document.getElementById(
+
+        "editBack-"+index
+
+    ).value.trim();
+
+
+
+
+
+
+    const category =
+
+    document.getElementById(
+
+        "editCategory-"+index
+
+    ).value;
+
+
+
+
+
+
+
+    if(front==="" || back===""){
+
+
+        alert(
+
+            "入力してください"
+
+        );
+
+
+        return;
+
+
+    }
+
+
+
+
+
+
+    // 編集時重複チェック
+
+    const duplicate = cards.some((card,i)=>{
+
+
+        return (
+
+            i !== index &&
+
+            card.category === category &&
+
+            card.front.toLowerCase()
+
+            ===
+
+            front.toLowerCase()
+
+        );
+
+
+    });
+
+
+
+
+
+
+
+    if(duplicate){
+
+
+
+        alert(
+
+            "このカテゴリには同じ単語がすでに登録されています"
+
+        );
+
+
+        return;
+
+
+
+    }
+
+
+
+
+
+
+
+    cards[index].front = front;
+
+
+    cards[index].back = back;
+
+
+    cards[index].category = category;
+
+
+
+
+
+
+    save();
+
+
+
+    render();
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+// 単語削除
+// ==========================
+
+
+function deleteWord(index){
+
+
+
+    if(
+
+        !confirm(
+
+            "この単語を削除しますか？"
+
+        )
+
+    ){
+
+        return;
+
+    }
+
+
+
+
+
+    cards.splice(index,1);
+
+
+
+    save();
+
+
+
+    render();
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+// カテゴリ編集
+// ==========================
+
+
+function editCategory(index){
+
+
+
+    const newName =
+
+    prompt(
+
+        "カテゴリ名",
+
+        categories[index]
+
+    );
+
+
+
+
+
+
+    if(newName===null){
+
+        return;
+
+    }
+
+
+
+
+
+
+    const name =
+
+    newName.trim();
+
+
+
+
+
+
+    if(name===""){
+
+
+        return;
+
+
+    }
+
+
+
+
+
+
+    if(
+
+        categories.includes(name)
+
+        &&
+
+        categories[index]!==name
+
+    ){
+
+        alert(
+
+            "同じカテゴリが存在します"
+
+        );
+
+
+        return;
+
+
+    }
+
+
+
+
+
+
+    const oldName =
+
+    categories[index];
+
+
+
+
+
+    categories[index]=name;
+
+
+
+
+
+
+    cards.forEach(card=>{
+
+
+        if(card.category===oldName){
+
+
+            card.category=name;
+
+
+        }
+
+
+    });
+
+
+
+
+
+
+
+    save();
+
+
+
+    updateCategorySelect();
+
+
+    renderCategories();
+
+
+    render();
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+// カテゴリ削除
+// ==========================
+
+
+function deleteCategory(index){
+
+
+
+    const name =
+
+    categories[index];
+
+
+
+
+
+
+    const exists =
+
+    cards.some(card=>{
+
+
+        return card.category===name;
+
+
+    });
+
+
+
+
+
+
+
+    let message;
+
+
+
+    if(exists){
+
+
+
+        message =
+
+        "このカテゴリを削除しますか？このカテゴリには単語が存在します";
+
+
+
+    }else{
+
+
+
+        message =
+
+        "このカテゴリを削除しますか？";
+
+
+
+    }
+
+
+
+
+
+
+
+    if(
+
+        !confirm(message)
+
+    ){
+
+        return;
+
+    }
+
+
+
+
+
+
+
+
+    // カテゴリ削除
+
+    categories.splice(index,1);
+
+
+
+
+
+
+
+
+    // 該当カテゴリの単語も削除
+
+    cards = cards.filter(card=>{
+
+
+        return card.category !== name;
+
+
+    });
+
+
+
+
+
+
+
+
+    save();
+
+
+
+    renderCategories();
+
+
+    updateCategorySelect();
+
+
+    render();
+
+
+
+}
+
+
+
+
+
+
+
+
+
+// ==========================
+// 初期表示
+// ==========================
+
+
+renderCategories();
+
+
+updateCategorySelect();
+
+
+render();
+
+</script>
+
+</body>
+
+</html>
